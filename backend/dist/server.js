@@ -1,10 +1,7 @@
 
-
-   import { createRequire } from 'module';
-
-   const require = createRequire(import.meta.url);
-
-  
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+      
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -1017,6 +1014,21 @@ var redisClient = createClient({
     port: 13979
   }
 });
+redisClient.on("error", (err) => {
+  console.error("Redis Client Error:", err);
+});
+var redisConnecting = null;
+var connectRedis = async () => {
+  if (redisClient.isOpen) return;
+  if (redisConnecting) return redisConnecting;
+  redisConnecting = redisClient.connect().then(() => {
+  }).catch((err) => {
+    console.error("Failed to connect to Redis:", err);
+  }).finally(() => {
+    redisConnecting = null;
+  });
+  return redisConnecting;
+};
 
 // src/app/module/auth/auth.service.ts
 import path3 from "path";
@@ -6740,7 +6752,29 @@ adminRouter.get("/bkash/callback", AdminBillingController.bkashCallback);
 var AdminBillingRoutes = adminRouter;
 
 // src/app.ts
+BigInt.prototype.toJSON = function() {
+  return this.toString();
+};
 var app = express();
+app.use((req, _res, next) => {
+  if (req.url.startsWith("/api/index.js")) {
+    req.url = req.url.replace("/api/index.js", "") || "/";
+  } else if (req.url.startsWith("/api/index")) {
+    req.url = req.url.replace("/api/index", "") || "/";
+  }
+  if (!req.url.startsWith("/")) {
+    req.url = "/" + req.url;
+  }
+  next();
+});
+app.use(async (_req, _res, next) => {
+  try {
+    await connectRedis();
+  } catch (error) {
+    console.error("Redis connection error in middleware:", error);
+  }
+  next();
+});
 var corsOptions = {
   origin: (requestOrigin, callback) => {
     const allowedOrigins = [
@@ -6975,7 +7009,7 @@ var main = async () => {
   try {
     await prisma.$connect();
     console.log("Connected to the database successfully.");
-    await redisClient.connect();
+    await connectRedis();
     console.log("Connected to the redis successfully");
     await seedPlans();
     await seedSupperAdmin();

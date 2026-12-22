@@ -36,16 +36,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         const userData = res.data.user || res.data;
         setAuthUser(userData);
         
-        let target = "/";
+        // Default to /dashboard (or /admin for super admins) instead of landing page
+        let target = userData.platformRole === "SUPER_ADMIN" ? "/admin" : "/dashboard";
         if (typeof window !== "undefined") {
           const params = new URLSearchParams(window.location.search);
           const callbackUrl = params.get("callbackUrl");
-          if (callbackUrl && callbackUrl.startsWith("/")) {
+          if (callbackUrl && callbackUrl.startsWith("/") && callbackUrl !== "/login" && callbackUrl !== "/register") {
             target = callbackUrl;
           }
         }
         
-        router.push(target);
+        router.replace(target);
       } else {
         throw new Error("Failed to fetch user profile after login.");
       }
@@ -96,29 +97,41 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:px-5 sm:py-10">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8">
-          <div className="flex items-center gap-2 font-semibold text-xl">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Zap size={17} fill="currentColor" />
-            </span>
-            TaskFlow
-          </div>
+    <main className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.1fr]">
+      <aside className="hidden flex-col justify-between bg-ink p-12 text-white lg:flex">
+        <Link href="/" className="flex items-center gap-2.5 text-xl font-semibold">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-signal text-ink"><Zap size={18} fill="currentColor" /></span>
+          TaskFlow
+        </Link>
+        <div>
+          <h1 className="max-w-md text-6xl font-semibold leading-[1.02]">From to do to done, in plain sight.</h1>
+          <ol className="mt-10 grid grid-cols-4 gap-2 text-sm text-blue-200">
+            {[["To do", "bg-slate-400"], ["In progress", "bg-blue-400"], ["In review", "bg-amber-400"], ["Done", "bg-emerald-400"]].map(([label, color]) => (
+              <li key={label}><span className={`mb-3 block h-1.5 rounded-full ${color}`} />{label}</li>
+            ))}
+          </ol>
         </div>
-        <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
-          <p className="text-sm font-medium text-primary">Welcome to TaskFlow</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">{isLogin ? "Sign in to your workspace" : "Create your workspace account"}</h2>
+        <p className="text-sm text-blue-300">Projects, sprints and teams in one workspace.</p>
+      </aside>
+      <div className="flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
+        <Link href="/" className="mb-8 flex items-center justify-center gap-2 text-xl font-semibold lg:hidden">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Zap size={17} fill="currentColor" /></span>
+          TaskFlow
+        </Link>
+        <div>
+          <h2 className="text-3xl font-semibold">{isLogin ? "Sign in to your workspace" : "Create your workspace account"}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{isLogin ? "Continue where your team left off." : "Start organizing your work in minutes."}</p>
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-            <label className="block text-sm font-medium">{isLogin ? "Email address" : "Name"}<input required name={isLogin ? "email" : "name"} type={isLogin ? "email" : "text"} autoComplete={isLogin ? "email" : "name"} className="mt-2 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder={isLogin ? "you@company.com" : "Your name"} /></label>
-            {!isLogin && <label className="block text-sm font-medium">Email address<input required name="email" type="email" autoComplete="email" className="mt-2 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder="you@company.com" /></label>}
+            <label className="block text-sm font-medium">{isLogin ? "Email address" : "Name"}<input required name={isLogin ? "email" : "name"} type={isLogin ? "email" : "text"} autoComplete={isLogin ? "email" : "name"} className="mt-2 h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder={isLogin ? "you@company.com" : "Your name"} /></label>
+            {!isLogin && <label className="block text-sm font-medium">Email address<input required name="email" type="email" autoComplete="email" className="mt-2 h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder="you@company.com" /></label>}
             {!isLogin && <label className="block text-sm font-medium">Avatar<input name="avatar" type="file" accept="image/*" className="mt-2 w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 bg-background" /></label>}
-            <label className="block text-sm font-medium">Password<div className="relative mt-2"><input required name="password" type={showPassword ? "text" : "password"} autoComplete={isLogin ? "current-password" : "new-password"} className="h-11 w-full rounded-lg border bg-background px-3 pr-10 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder="Use 8+ characters" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
+            <label className="block text-sm font-medium">Password<div className="relative mt-2"><input required name="password" type={showPassword ? "text" : "password"} autoComplete={isLogin ? "current-password" : "new-password"} className="h-11 w-full rounded-lg border bg-card px-3 pr-10 text-sm outline-none focus:ring-2 focus:ring-primary/30" placeholder="Use 8+ characters" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
             {isLogin && <div className="flex justify-end"><Link href="/forgot-password" className="text-xs font-medium text-primary hover:underline">Forgot password?</Link></div>}
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-xs text-red-700 dark:bg-red-400/10 dark:text-red-300">{error}</p>}
             <button disabled={loading} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-blue-700 disabled:opacity-60">{loading && <Loader2 size={16} className="animate-spin" />}{isLogin ? "Sign in" : "Create account"}<ArrowRight size={16} /></button>
           </form>
+          {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <div className="my-5 flex items-center gap-3 text-[11px] text-muted-foreground"><span className="h-px flex-1 bg-border" />or continue with Google<span className="h-px flex-1 bg-border" /></div>}
           <GoogleSignIn onError={setError} onSuccess={handleGoogle} />
           {isLogin && demoAccounts.length > 0 && (
             <div className="mt-6 rounded-xl border border-dashed bg-muted/30 p-4">
@@ -134,9 +147,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </div>
             </div>
           )}
-          {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && <div className="my-5 flex items-center gap-3 text-[11px] text-muted-foreground"><span className="h-px flex-1 bg-border" />or continue with Google<span className="h-px flex-1 bg-border" /></div>}
           <p className="mt-7 text-center text-sm text-muted-foreground">{isLogin ? "New to TaskFlow?" : "Already have an account?"} <Link href={isLogin ? "/register" : "/login"} className="font-semibold text-primary hover:underline">{isLogin ? "Create an account" : "Sign in"}</Link></p>
         </div>
+      </div>
       </div>
     </main>
   );

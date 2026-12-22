@@ -11,6 +11,7 @@ import { useWorkspaceStore } from "@/lib/store/workspace-store";
 import { api } from "@/lib/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { CommandMenu } from "./command-menu";
 import { UpgradeModal } from "./upgrade-modal";
 
 const navigation = [
@@ -115,7 +116,7 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
 
   function navClass(href: string) {
     const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-    return `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active ? "bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`;
+    return `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active ? "bg-muted text-foreground shadow-[inset_3px_0_0_var(--signal)]" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`;
   }
 
   const getInitials = (name?: string) => {
@@ -137,16 +138,16 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
       className="min-h-screen bg-background text-foreground"
       style={{ "--sidebar-width": `${sidebarWidth}px` } as React.CSSProperties}
     >
-        <aside className={`fixed inset-y-0 left-0 z-40 flex w-[var(--sidebar-width)] flex-col border-r bg-card px-4 py-5 transition-transform lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <aside className={`rail fixed inset-y-0 left-0 z-40 flex w-[var(--sidebar-width)] flex-col border-r bg-card px-4 py-5 transition-transform lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
           {/* Resize Handle */}
           <div 
             onMouseDown={startResizing}
-            className="absolute -right-1 top-0 z-50 h-full w-2 cursor-col-resize hover:bg-blue-500/50 active:bg-blue-500 transition-colors" 
+            className="absolute -right-1 top-0 z-50 hidden h-full w-2 cursor-col-resize lg:block hover:bg-blue-500/50 active:bg-blue-500 transition-colors" 
           />
           <div className="flex items-center justify-between px-2">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Zap size={17} fill="currentColor" /></span>
-              <span><span className="block text-[15px] font-bold tracking-tight">TaskFlow</span><span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Workspace</span></span>
+              <span className="flex size-8 items-center justify-center rounded-lg bg-signal text-ink"><Zap size={17} fill="currentColor" /></span>
+              <span><span className="block text-[15px] font-bold tracking-tight">TaskFlow</span><span className="block text-[11px] font-medium text-muted-foreground">Workspace</span></span>
             </Link>
             <button onClick={() => setOpen(false)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted lg:hidden" aria-label="Close navigation"><X size={17} /></button>
           </div>
@@ -157,7 +158,7 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
               aria-expanded={isOrganizationOpen}
               aria-label="Select organization"
             >
-              <span className="flex size-7 items-center justify-center rounded-md bg-slate-900 text-[11px] font-bold text-white dark:bg-slate-100 dark:text-slate-900">
+              <span className="flex size-7 items-center justify-center rounded-md bg-signal text-[11px] font-bold text-ink">
                 {(activeOrganization?.name || "MY").slice(0, 2).toUpperCase()}
               </span>
               <span className="min-w-0 flex-1">
@@ -200,7 +201,7 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
                 <Link
                   href="/organizations"
                   onClick={() => setIsOrganizationOpen(false)}
-                  className="block rounded-md px-2 py-1.5 text-xs text-primary hover:bg-card"
+                  className="block rounded-md px-2 py-1.5 text-xs text-signal hover:bg-card"
                 >
                   Manage organizations
                 </Link>
@@ -208,9 +209,9 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
             )}
           </div>
           <nav className="mt-8 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1" aria-label="Workspace navigation">
-            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Workspace</p>
+            <p className="mb-2 px-3 text-[11px] font-medium text-muted-foreground">Workspace</p>
             {navItems(navigation)}
-            <p className="mb-2 mt-8 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Manage</p>
+            <p className="mb-2 mt-8 px-3 text-[11px] font-medium text-muted-foreground">Manage</p>
             {navItems(management.filter((item) =>
               (item.href !== "/organizations" && item.href !== "/invitations") || isOrganizationAdmin
             ))}
@@ -238,7 +239,7 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border-2 border-blue-600 bg-background p-1.5 text-left transition-all hover:bg-muted/50 dark:border-blue-500"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-background p-1.5 text-left transition-all hover:bg-muted/50 dark:border-blue-500"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[12px] font-bold text-white">
                   {getInitials(user?.name)}
@@ -267,8 +268,9 @@ export function WorkspaceShell({ children, title }: { children: ReactNode; title
               <span>Workspace</span><span>/</span><span className="font-medium text-foreground">{title}</span>
             </div>
             <div className="ml-auto flex items-center gap-2">
+              <CommandMenu />
               <button onClick={() => setIsNotificationsOpen((value) => !value)} className="relative flex size-9 items-center justify-center rounded-lg border bg-card text-muted-foreground hover:text-foreground" aria-label="Notifications">
-                <Bell size={17} /><span className="absolute right-2 top-2 size-1.5 rounded-full bg-blue-600" />
+                <Bell size={17} />{(notificationsQuery.data?.data || []).some((n: any) => !n.isRead) && <span className="absolute right-2 top-2 size-1.5 rounded-full bg-blue-600" />}
               </button>
               {isNotificationsOpen && (
                 <div className="absolute right-20 top-14 z-50 w-80 rounded-xl border bg-card p-3 shadow-xl">

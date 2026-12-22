@@ -1,7 +1,7 @@
 import app from "./app";
 import config from "./app/config";
 import { prisma } from "./app/lib/prisma";
-import { redisClient } from "./app/lib/redis";
+import { connectRedis } from "./app/lib/redis";
 import { seedPlans, seedSupperAdmin, seedOrgnizerAdmin } from "./app/utils/seed";
 
 (BigInt.prototype as any).toJSON = function () {
@@ -14,7 +14,7 @@ const main =async ()=> {
    try {
     await prisma.$connect()
 	console.log("Connected to the database successfully.");
-   await redisClient.connect()
+   await connectRedis()
    console.log("Connected to the redis successfully")
 
    await seedPlans()

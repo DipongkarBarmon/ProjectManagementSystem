@@ -1,20 +1,16 @@
 "use client";
 
-import { ArrowRight, Bell, CheckCircle2, CircleCheck, ChevronDown, FolderKanban, ListTodo, LogOut, Moon, PlayCircle, Sparkles, Sun, Target, Users, Zap } from "lucide-react";
+import { ArrowRight, Bell, ChevronDown, LogOut, Moon, Sun, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
+import { ProductTour, Questions, Roles } from "@/components/home-sections";
+import { FlowBoard } from "@/components/flow-board";
 import { useAuthStore } from "@/lib/store/auth-store";
 import { useWorkspaceStore } from "@/lib/store/workspace-store";
-
-const features = [
-  [FolderKanban, "Projects with direction", "Keep milestones, owners, and progress visible without the noise."],
-  [ListTodo, "Tasks that move", "Turn large initiatives into clear work with priorities and due dates."],
-  [Users, "Teams in sync", "Give every teammate a clear place to collaborate and contribute."],
-];
 
 type NotificationItem = {
   id: string;
@@ -86,7 +82,7 @@ export default function HomePage() {
           <div className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
             <a href="#features" className="transition-colors hover:text-foreground">Features</a>
             <a href="#how-it-works" className="transition-colors hover:text-foreground">How it works</a>
-            <a href="#why-taskflow" className="transition-colors hover:text-foreground">Why TaskFlow</a>
+            <a href="#why-taskflow" className="transition-colors hover:text-foreground">Roles</a>
           </div>
           <div ref={controlsRef} className="flex items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
@@ -159,7 +155,7 @@ export default function HomePage() {
                   <span className="flex size-7 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-700">
                     {initials}
                   </span>
-                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <span className="hidden max-w-[120px] truncate sm:block">{user.name}</span>
                   <ChevronDown size={14} className="text-muted-foreground" />
                 </button>
                 {isProfileOpen && (
@@ -198,50 +194,39 @@ export default function HomePage() {
         </div>
       </nav>
 
-      <section className="relative isolate">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[680px] bg-[radial-gradient(circle_at_70%_20%,rgba(37,99,235,.18),transparent_38%),radial-gradient(circle_at_10%_10%,rgba(14,165,233,.12),transparent_28%)]" />
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-24 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-16">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border bg-card/80 px-3 py-1.5 text-xs font-semibold text-primary shadow-sm"><Sparkles size={13} /> A calmer way to ship work</div>
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">Your team’s work, <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">finally in sync.</span></h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">TaskFlow connects projects, tasks, sprints, and people in one focused workspace—so everyone knows what matters next.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-blue-500/20 hover:bg-blue-700">Start for free <ArrowRight size={16} /></Link>
-              <Link href="/dashboard" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border bg-card px-6 text-sm font-semibold hover:bg-muted"><PlayCircle size={16} className="text-primary" /> Go to dashboard</Link>
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-7xl px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
+          <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+            <h1 className="text-balance text-5xl font-semibold leading-[0.98] sm:text-7xl lg:text-8xl">Your team’s work, finally in sync.</h1>
+            <div>
+              <p className="max-w-md text-lg leading-8 text-blue-200">TaskFlow connects projects, tasks, sprints and people in one workspace, so everyone knows what matters next.</p>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <Link href="/register" className="inline-flex h-12 items-center justify-center rounded-full bg-signal px-7 text-sm font-semibold text-ink hover:brightness-95">Start for free</Link>
+                <Link href="/dashboard" className="inline-flex h-12 items-center justify-center rounded-full border border-white/25 px-7 text-sm font-semibold hover:bg-white/10">Go to dashboard</Link>
+              </div>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" />Built for teams</span><span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" />Projects to done</span><span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" />Simple collaboration</span></div>
           </div>
-          <div className="relative min-h-[420px] overflow-hidden rounded-3xl border bg-slate-950 p-4 shadow-2xl shadow-blue-900/20 sm:min-h-[500px] sm:p-7">
-            <div className="absolute -right-20 -top-20 size-64 rounded-full bg-blue-500/20 blur-3xl" />
-            <div className="relative rounded-2xl border border-white/10 bg-white/[.07] p-4 text-white backdrop-blur-md sm:p-6">
-              <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-blue-300">Workspace overview</p><p className="mt-2 text-xl font-semibold">Launch campaign</p></div><span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-300">On track</span></div>
-              <div className="mt-7 h-2 rounded-full bg-white/10"><div className="h-full w-[78%] rounded-full bg-gradient-to-r from-blue-400 to-cyan-300" /></div><div className="mt-2 flex justify-between text-xs text-slate-400"><span>24 of 31 tasks complete</span><span>78%</span></div>
-              <div className="mt-8 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-slate-400">Active sprint</p><p className="mt-2 text-lg font-semibold">Sprint 06</p><p className="mt-1 text-xs text-emerald-300">8 tasks in progress</p></div><div className="rounded-xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-slate-400">Team pulse</p><p className="mt-2 text-lg font-semibold">Everything clear</p><p className="mt-1 text-xs text-blue-300">12 teammates aligned</p></div></div>
-            </div>
-            <div className="relative mt-4 rounded-2xl border border-white/10 bg-white/[.05] p-4 text-white"><div className="flex items-center gap-3"><span className="flex size-8 items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300"><Target size={16} /></span><div><p className="text-sm font-semibold">Next up</p><p className="text-xs text-slate-400">Review campaign analytics with the team</p></div><CircleCheck size={18} className="ml-auto text-emerald-300" /></div></div>
-          </div>
+          <FlowBoard />
         </div>
       </section>
 
-      <section id="features" className="border-y bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <div className="max-w-2xl"><p className="text-sm font-semibold text-primary">Everything in one rhythm</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Less chasing. More meaningful progress.</h2><p className="mt-4 leading-7 text-muted-foreground">TaskFlow gives every project a home and every teammate a clear next step.</p></div>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">{features.map(([Icon, title, description]) => <div key={title as string} className="rounded-2xl border bg-background p-6 transition-transform hover:-translate-y-1"><span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-400/15 dark:text-blue-300"><Icon size={19} /></span><h3 className="mt-5 font-semibold">{title as string}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{description as string}</p></div>)}</div>
-        </div>
-      </section>
+      <ProductTour />
 
       <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
-          <div><p className="text-sm font-semibold text-primary">How TaskFlow works</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">A simple path from plan to progress.</h2><p className="mt-4 leading-7 text-muted-foreground">Set up your workspace once, then let your team focus on the work instead of searching for it.</p><Link href="/register" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Create your workspace <ArrowRight size={15} /></Link></div>
+          <div><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">A simple path from plan to progress.</h2><p className="mt-4 leading-7 text-muted-foreground">Set up your workspace once, then let your team focus on the work instead of searching for it.</p><Link href="/register" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Create your workspace <ArrowRight size={15} /></Link></div>
           <div className="grid gap-4 sm:grid-cols-3">{[["01", "Create a workspace", "Bring your projects and people together."], ["02", "Plan the work", "Break goals into tasks, sprints, and owners."], ["03", "Ship with clarity", "Track progress and keep every update visible."]].map(([number, title, description]) => <div key={number} className="rounded-2xl border bg-card p-5"><span className="text-sm font-bold text-primary">{number}</span><h3 className="mt-8 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p></div>)}</div>
         </div>
       </section>
 
-      <section id="why-taskflow" className="bg-slate-950 text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 sm:px-8 md:flex-row md:items-center md:justify-between"><div><p className="text-sm font-semibold text-blue-300">Ready when you are</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">Give your team a better way to work.</h2></div><Link href="/register" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 hover:bg-blue-50">Start using TaskFlow <ArrowRight size={16} /></Link></div>
+      <Roles />
+      <Questions />
+
+      <section className="bg-blue-600 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 sm:px-8 md:flex-row md:items-center md:justify-between"><h2 className="text-3xl font-semibold sm:text-4xl">Give your team a better way to work.</h2><Link href="/register" className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-sm font-semibold text-slate-950 hover:bg-blue-50">Start for free</Link></div>
       </section>
 
-      <footer className="border-t bg-slate-950 text-slate-300">
+      <footer className="bg-ink text-slate-300">
         <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
@@ -256,7 +241,7 @@ export default function HomePage() {
               <div className="mt-4 space-y-3 text-sm text-slate-400">
                 <a href="#features" className="block transition-colors hover:text-white">Features</a>
                 <a href="#how-it-works" className="block transition-colors hover:text-white">How it works</a>
-                <a href="#why-taskflow" className="block transition-colors hover:text-white">Why TaskFlow</a>
+                <a href="#why-taskflow" className="block transition-colors hover:text-white">Roles</a>
               </div>
             </div>
             <div>

@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import { useAuthStore } from "@/lib/store/auth-store";
 import { Loader2 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { user, initialize, isInitialized } = useAuthStore();
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     // Only initialize if not already initialized
@@ -18,44 +19,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const publicRoutes = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password", "/invitation/accept", "/unauthorized", "/forbidden"];
   const isPublicRoute = pathname === "/" || publicRoutes.some((route) => pathname.startsWith(route));
-  const isInvitationAcceptanceRoute = pathname.startsWith("/invitation/accept");
 
-  // If we are still initializing and this isn't a public route where we just show the form immediately,
-  // we might want to show a loading screen to prevent flash of content.
-  // Actually, for public routes, it's safe to render immediately. For protected, let's wait.
-  if (!isInitialized && !isPublicRoute) {
+  // Where a signed-in user should be sent instead of this page, if anywhere.
+  // Decided during render; the navigation itself happens in the effect below.
+  let redirectTo: string | null = null;
+  if (isInitialized && user) {
+    const home = user.platformRole === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+    const signedOutRoutes = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password"];
+    const workspaceRoutes = ["/dashboard", "/projects", "/tasks", "/teams", "/sprints", "/labels", "/activity", "/members", "/settings"];
+
+    if (pathname.startsWith("/admin") && user.platformRole !== "SUPER_ADMIN") {
+      redirectTo = "/forbidden";
+    } else if (signedOutRoutes.some((route) => pathname.startsWith(route))) {
+      redirectTo = home;
+    } else if (user.platformRole === "SUPER_ADMIN" && workspaceRoutes.some((route) => pathname.startsWith(route))) {
+      redirectTo = "/admin";
+    }
+  }
+
+  useEffect(() => {
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
+
+  // Wait on protected pages until we know who the user is, and while redirecting.
+  if ((!isInitialized && !isPublicRoute) || redirectTo) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
-  }
-
-  // Role based protection
-  if (isInitialized && user) {
-    if (pathname.startsWith("/admin") && user.platformRole !== "SUPER_ADMIN") {
-      if (typeof window !== "undefined") {
-        window.location.assign("/forbidden");
-      }
-      return null;
-    }
-
-    const isPublicRoute = pathname === "/" || publicRoutes.some((route) => pathname.startsWith(route));
-    if (isPublicRoute && pathname !== "/" && !isInvitationAcceptanceRoute) {
-      if (typeof window !== "undefined") {
-        window.location.assign(user.platformRole === "SUPER_ADMIN" ? "/admin" : "/dashboard");
-      }
-      return null;
-    }
-
-    const workspaceRoutes = ["/dashboard", "/projects", "/tasks", "/teams", "/sprints", "/labels", "/activity", "/members", "/settings"];
-    const isWorkspaceRoute = workspaceRoutes.some(route => pathname.startsWith(route));
-    if (isWorkspaceRoute && user.platformRole === "SUPER_ADMIN") {
-      if (typeof window !== "undefined") {
-        window.location.assign("/admin");
-      }
-      return null;
-    }
   }
 
   return <>{children}</>;

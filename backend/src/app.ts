@@ -1,3 +1,6 @@
+(BigInt.prototype as any).toJSON = function () {
+	return this.toString();
+};
 
 import express, { Application, Request, Response } from 'express'
 import cors  from 'cors'
@@ -20,8 +23,32 @@ import { ActivityRoutes } from './app/module/activity/activity.route'
 import { NotificationRoutes } from './app/module/notification/notification.route'
 import { OrganizationBillingRoutes } from './app/module/organizationbilling/organizationbilling.route'
 import { AdminBillingRoutes } from './app/module/adminbilling/adminbilling.route'
+import { connectRedis } from './app/lib/redis'
 
 const app  : Application=express()
+
+// Middleware to normalize req.url if rewritten by Vercel edge
+app.use((req, _res, next) => {
+	if (req.url.startsWith('/api/index.js')) {
+		req.url = req.url.replace('/api/index.js', '') || '/';
+	} else if (req.url.startsWith('/api/index')) {
+		req.url = req.url.replace('/api/index', '') || '/';
+	}
+	if (!req.url.startsWith('/')) {
+		req.url = '/' + req.url;
+	}
+	next();
+});
+
+// Middleware to ensure Redis is connected in serverless environments
+app.use(async (_req, _res, next) => {
+	try {
+		await connectRedis();
+	} catch (error) {
+		console.error('Redis connection error in middleware:', error);
+	}
+	next();
+});
 const corsOptions = {
 	origin: (requestOrigin: string | undefined, callback: (err: Error | null, origin?: boolean) => void) => {
 		const allowedOrigins = [

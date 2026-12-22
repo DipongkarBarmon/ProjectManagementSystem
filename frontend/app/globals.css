@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f5f8fc;
+  --foreground: #0f1f3d;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
+  --card-foreground: #0f1f3d;
+  --muted: #ebf0f8;
+  --muted-foreground: #52627d;
+  --border: #dbe3ef;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
+  --signal: #7dd3fc;
 }
 
 @theme inline {
@@ -22,32 +23,66 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --font-sans: var(--font-inter);
+  --color-signal: var(--signal);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+/* Every existing blue-* class in the app picks up the TaskFlow blue. */
+@theme {
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+  --color-ink: #0f1f3d;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --card: #1e293b;
-  --card-foreground: #f8fafc;
-  --muted: #263449;
-  --muted-foreground: #94a3b8;
-  --border: #334155;
+  --background: #0b1220;
+  --foreground: #f1f5fb;
+  --card: #131d31;
+  --card-foreground: #f1f5fb;
+  --muted: #1d2940;
+  --muted-foreground: #9aaac4;
+  --border: #273550;
   --primary: #60a5fa;
-  --primary-foreground: #0f172a;
+  --primary-foreground: #0b1220;
+}
+
+/* The navigation rail stays navy in both themes. */
+.rail {
+  --card: #0f1f3d;
+  --card-foreground: #f1f5fb;
+  --background: #172c52;
+  --foreground: #f1f5fb;
+  --muted: #1c3461;
+  --muted-foreground: #a9bbda;
+  --border: #24395f;
+  color: var(--foreground);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-body), sans-serif;
 }
 
-* { border-color: var(--border); }
+h1, h2 { font-family: var(--font-heading), var(--font-body), sans-serif; letter-spacing: -0.02em; }
+
+/* In the base layer so that border colour classes can still override it. */
+@layer base { * { border-color: var(--border); } }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 button, a, input { -webkit-tap-highlight-color: transparent; }
 
-::selection { background: #bfdbfe; color: #1e3a8a; }
+::selection { background: #7dd3fc; color: #0f1f3d; }
 
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(8px); }
